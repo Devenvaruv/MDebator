@@ -20,7 +20,7 @@ npm install
 npm run dev
 ```
 
-Open the web app printed by Next.js. New games use URLs like `/game/<id>`, so refresh restores the current session from the API.
+Open the web app printed by Next.js. New games use URLs like `/game/<id>`. The current game lives in memory while the Next.js server is running.
 
 Useful commands:
 
@@ -36,29 +36,25 @@ npm run build
 The real four-agent voice system is not integrated yet. Use `?dev=1` or `NEXT_PUBLIC_DEV_CONTROLS=1` to show manual AI controls:
 
 - draw for the AI turn
-- add agent transcript messages
-- mark a speaking agent
 - submit AI draft decisions
 - select the AI debater
-- simulate debate messages and winner agreement responses
+- resolve battle winners
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  Web[Next.js game UI] --> API[Authoritative API]
-  Web <--> WS[WebSocket events]
+  Web[Next.js game UI] --> API[Next.js API route handlers]
+  API --> Session[Single in-memory game session]
+  API --> Characters[Shared character seed]
   API --> Engine[Pure game engine]
-  API --> Repo[GameRepository]
-  API --> Provider[CharacterProvider]
   API --> AI[AITeamController adapter boundary]
   Engine --> Shared[Shared domain types]
 ```
 
-- `packages/shared`: domain contracts, API schemas, AI controller interfaces, agent events, voice/audio adapter interfaces.
+- `packages/shared`: domain contracts, API schemas, character seed data, AI controller interfaces, agent events, voice/audio adapter interfaces.
 - `packages/game-engine`: pure TypeScript game rules and transition validation.
-- `apps/api`: Express API, WebSocket broadcaster, file-backed development repository, local character provider.
-- `apps/web`: Next.js UI, manual AI adapter controls, drafting, deliberation, debate, agreement, and final score screens.
+- `apps/web`: Next.js UI plus authoritative API route handlers, a single in-memory game session, manual AI controls, drafting, battle resolution, and final score screens.
 
 ## Future integration points
 
@@ -66,25 +62,3 @@ flowchart LR
 - `AgentEvent` in `packages/shared/src/agent-events.ts` is the realtime event contract consumed by the UI.
 - `CharacterProvider` in `packages/shared/src/character-provider.ts` can be replaced by a large external character dataset/API.
 - `AgentAudioPlayer` and `HumanVoiceInput` in `packages/shared/src/voice.ts` isolate future TTS/STT/audio streaming.
-
-## WebSocket events
-
-The API already broadcasts events such as:
-
-- `game.updated`
-- `draft.characterDrawn`
-- `draft.characterPassed`
-- `draft.characterLocked`
-- `turn.changed`
-- `agent.speech.started`
-- `agent.speech.partial`
-- `agent.speech.completed`
-- `agent.teamDecision`
-- `battle.started`
-- `battle.debaterSelected`
-- `debate.message`
-- `debate.winnerProposed`
-- `debate.winnerRejected`
-- `debate.winnerAgreed`
-- `round.completed`
-- `game.completed`

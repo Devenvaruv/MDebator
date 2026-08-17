@@ -6,5 +6,4 @@ playwright-report
 test-results
 .env
 .dev-logs
-apps/api/data
 *.tsbuildinfo

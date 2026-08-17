@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { AgentId, GameSession, Side, SlotNumber } from "@mdebator/shared";
-import { api, makeAgentEvent, WS_URL, activeRound } from "../lib/api";
+import { api, makeAgentEvent, activeRound } from "../lib/api";
 import { BattleArena } from "./battle-arena";
 import { DraftArena } from "./draft-arena";
 
@@ -27,20 +27,6 @@ export function GameClient({ gameId }: { gameId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [gameId]);
-
-  useEffect(() => {
-    const socket = new WebSocket(WS_URL);
-    socket.onclose = () => {
-      api.getGame(gameId).then(setSession).catch(() => undefined);
-    };
-    socket.onmessage = (message) => {
-      const envelope = JSON.parse(message.data as string) as { type?: string; sessionId?: string; payload?: GameSession };
-      if (envelope.type === "game.updated" && envelope.sessionId === gameId && envelope.payload) {
-        setSession(envelope.payload);
-      }
-    };
-    return () => socket.close();
   }, [gameId]);
 
   async function run(action: () => Promise<GameSession>) {

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@mdebator/shared"]
+  transpilePackages: ["@mdebator/game-engine", "@mdebator/shared"]
 };
 
 export default nextConfig;

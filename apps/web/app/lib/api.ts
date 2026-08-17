@@ -1,10 +1,7 @@
 import type { AgentEvent, AgentId, DraftDecision, GameSession, Side, SlotNumber, WinnerProposal } from "@mdebator/shared";
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-export const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? API_URL.replace(/^http/, "ws");
-
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await fetch(`/api${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
