@@ -9,10 +9,20 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-export function CharacterCard({ character, compact = false }: { character: Character | null; compact?: boolean }) {
+export function CharacterCard({
+  character,
+  compact = false,
+  variant = "standard"
+}: {
+  character: Character | null;
+  compact?: boolean;
+  variant?: "standard" | "stage" | "battle";
+}) {
+  const className = `character-card ${variant === "stage" ? "stage-card" : ""} ${variant === "battle" ? "battle-card" : ""} ${compact ? "compact" : ""}`.trim();
+
   if (!character) {
     return (
-      <div className={`character-card empty ${compact ? "compact" : ""}`}>
+      <div className={`${className} empty`}>
         <div className="avatar-fallback">?</div>
         <strong>Awaiting draw</strong>
         <span>No character revealed</span>
@@ -21,7 +31,7 @@ export function CharacterCard({ character, compact = false }: { character: Chara
   }
 
   return (
-    <article className={`character-card ${compact ? "compact" : ""}`}>
+    <article className={className}>
       {character.imageUrl ? (
         <div className="character-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}

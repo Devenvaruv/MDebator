@@ -1,8 +1,10 @@
 "use client";
 
 import type { AgentId, GameSession, Side } from "@mdebator/shared";
+import { AI_BATTLE_PROMPT } from "../lib/ai-prompts";
 import { activeRound } from "../lib/api";
 import { CharacterCard } from "./character-card";
+import { CopyPromptText } from "./copy-prompt-text";
 
 export function BattleArena({
   session,
@@ -28,7 +30,7 @@ export function BattleArena({
   if (session.phase === "game_complete") {
     const winner = session.score.human === session.score.ai ? "TIE" : session.score.human > session.score.ai ? "HUMAN WINS" : "AI WINS";
     return (
-      <section className="final-screen" data-testid="phase-game_complete">
+      <section className="final-screen battle-final" data-testid="phase-game_complete">
         <h2>Final Score</h2>
         <div className="scoreboard huge">
           <span>Human {session.score.human}</span>
@@ -58,15 +60,25 @@ export function BattleArena({
 
   if (session.phase === "debater_selection") {
     return (
-      <section className="battle-screen" data-testid="phase-debater_selection">
+      <section className="battle-screen debater-screen" data-testid="phase-debater_selection">
         <RoundHeader session={session} />
         <div className="vs-board">
-          <CharacterCard character={round.matchup.human} />
+          <div className="combatant human">
+            <span>Human Combatant</span>
+            <CharacterCard character={round.matchup.human} variant="battle" />
+          </div>
           <div className="versus">VS</div>
-          <CharacterCard character={round.matchup.ai} />
+          <div className="combatant ai">
+            <CopyPromptText prompt={AI_BATTLE_PROMPT} label="Copy AI battle prompt from AI combatant">
+              AI Combatant
+            </CopyPromptText>
+            <CharacterCard character={round.matchup.ai} variant="battle" />
+          </div>
         </div>
         <div className="debater-selection">
-          <h2>AI Team Selecting Debater</h2>
+          <CopyPromptText prompt={AI_BATTLE_PROMPT} label="Copy AI battle prompt">
+            AI Team Selecting Debater
+          </CopyPromptText>
           <div>
             {session.aiTeam.agents.map((agent) => (
               <button className="agent-badge" key={agent.id} onClick={() => onSelectDebater(agent.id)} disabled={busy} style={{ "--agent-color": agent.color } as React.CSSProperties}>
@@ -81,10 +93,13 @@ export function BattleArena({
 
   if (session.phase === "round_complete") {
     return (
-      <section className="round-complete" data-testid="phase-round_complete">
+      <section className="round-complete battle-summary" data-testid="phase-round_complete">
         <RoundHeader session={session} />
-        <h2>Round Complete</h2>
-        <p>{round.winner === "human" ? round.matchup.human.name : round.matchup.ai.name} takes the point.</p>
+        <div className="round-result">
+          <span>Round Complete</span>
+          <h2>{round.winner === "human" ? round.matchup.human.name : round.matchup.ai.name}</h2>
+          <p>takes the point.</p>
+        </div>
         <div className="scoreboard">
           <span>Human {session.score.human}</span>
           <span>AI {session.score.ai}</span>
@@ -95,12 +110,20 @@ export function BattleArena({
   }
 
   return (
-    <section className="battle-screen" data-testid={`phase-${session.phase}`}>
+    <section className={`battle-screen battle-${session.phase}`} data-testid={`phase-${session.phase}`}>
       <RoundHeader session={session} />
       <div className="vs-board">
-        <CharacterCard character={round.matchup.human} />
+        <div className="combatant human">
+          <span>Human Combatant</span>
+          <CharacterCard character={round.matchup.human} variant="battle" />
+        </div>
         <div className="versus">VS</div>
-        <CharacterCard character={round.matchup.ai} />
+        <div className="combatant ai">
+          <CopyPromptText prompt={AI_BATTLE_PROMPT} label="Copy AI battle prompt from AI combatant">
+            AI Combatant
+          </CopyPromptText>
+          <CharacterCard character={round.matchup.ai} variant="battle" />
+        </div>
       </div>
       <div className="representative">
         <span>AI Representative</span>

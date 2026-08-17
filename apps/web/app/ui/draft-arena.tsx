@@ -32,6 +32,7 @@ export function DraftArena({
   const canHumanPass = session.teams.human.passesRemaining > 0;
   const canAIPass = session.teams.ai.passesRemaining > 0;
   const round = activeRound(session);
+  const activeLabel = active === "human" ? "Human" : active === "ai" ? "AI" : null;
 
   if (round) {
     return null;
@@ -39,77 +40,82 @@ export function DraftArena({
 
   return (
     <div className="game-grid" data-testid={`draft-${session.phase}`}>
-      <div className="round-strip">
+      <div className={`round-strip ${active ?? "complete"}`}>
         <span>Draft Phase</span>
-        <strong>{active ? `${active.toUpperCase()} ON THE CLOCK` : "DRAFT COMPLETE"}</strong>
+        <strong>{activeLabel ? `${activeLabel} on the clock` : "Draft complete"}</strong>
         <span>{session.draft.drawnCharacterIds.length} unique draws</span>
       </div>
 
       <TeamPanel team={session.teams.human} side="human" active={active === "human"} />
 
       <main className="draw-stage">
-        <CharacterCard character={current} />
-        {session.phase === "human_draw" ? (
-          <button className="primary-action" onClick={() => onDraw("human")} disabled={busy}>
-            <Dices size={18} />
-            Draw Character
-          </button>
-        ) : null}
-        {humanCanAct && !choosingSlot ? (
-          <div className="action-row">
-            <button className="keep-button" onClick={() => setChoosingSlot(true)} disabled={busy}>
-              <Check size={18} />
-              Keep Current Draw
+        <div className={`stage-shell ${current ? "revealed" : "waiting"}`}>
+          <div className="stage-kicker">{activeLabel ? `${activeLabel} draw` : "Final roster"}</div>
+          <CharacterCard character={current} variant="stage" />
+        </div>
+        <div className="draft-action-bay">
+          {session.phase === "human_draw" ? (
+            <button className="primary-action" onClick={() => onDraw("human")} disabled={busy}>
+              <Dices size={18} />
+              Draw Character
             </button>
-            <button className="pass-button" onClick={() => onDraftDecision("human", "pass")} disabled={busy || !canHumanPass}>
-              <SkipForward size={18} />
-              Pass
+          ) : null}
+          {humanCanAct && !choosingSlot ? (
+            <div className="action-row">
+              <button className="keep-button" onClick={() => setChoosingSlot(true)} disabled={busy}>
+                <Check size={18} />
+                Keep Current Draw
+              </button>
+              <button className="pass-button" onClick={() => onDraftDecision("human", "pass")} disabled={busy || !canHumanPass}>
+                <SkipForward size={18} />
+                Pass
+              </button>
+            </div>
+          ) : null}
+          {humanCanAct && choosingSlot ? (
+            <div className="slot-picker">
+              <h2>Where should {current.name} go?</h2>
+              <div>
+                {humanSlots.map((slot) => (
+                  <button key={slot} onClick={() => { setChoosingSlot(false); onDraftDecision("human", "keep", slot); }} disabled={busy} aria-label={`Lock into slot ${slot}`}>
+                    #{slot}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {session.phase === "ai_draw" && devMode ? (
+            <button className="primary-action ai-action" onClick={() => onDraw("ai")} disabled={busy}>
+              <Dices size={18} />
+              Draw for AI
             </button>
-          </div>
-        ) : null}
-        {humanCanAct && choosingSlot ? (
-          <div className="slot-picker">
-            <h2>Where should {current.name} go?</h2>
-            <div>
-              {humanSlots.map((slot) => (
-                <button key={slot} onClick={() => { setChoosingSlot(false); onDraftDecision("human", "keep", slot); }} disabled={busy} aria-label={`Lock into slot ${slot}`}>
-                  #{slot}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
-        {session.phase === "ai_draw" && devMode ? (
-          <button className="primary-action ai-action" onClick={() => onDraw("ai")} disabled={busy}>
-            <Dices size={18} />
-            Draw for AI
-          </button>
-        ) : null}
-        {devMode && aiCanAct ? (
-          <section className="ai-decision-panel" aria-label="Manual AI draft decision">
-            <div>
-              <span>You control the AI decision for now</span>
-              <strong>{current.name}</strong>
-            </div>
-            <button className="pass-button" onClick={() => onDraftDecision("ai", "pass")} disabled={busy || !canAIPass}>
-              <SkipForward size={18} />
-              Pass
+          ) : null}
+          {devMode && aiCanAct ? (
+            <section className="ai-decision-panel" aria-label="Manual AI draft decision">
+              <div>
+                <span>You control the AI decision for now</span>
+                <strong>{current.name}</strong>
+              </div>
+              <button className="pass-button" onClick={() => onDraftDecision("ai", "pass")} disabled={busy || !canAIPass}>
+                <SkipForward size={18} />
+                Pass
+              </button>
+              <div className="ai-slot-bank">
+                {aiSlots.map((slot) => (
+                  <button className="keep-button" key={slot} onClick={() => onDraftDecision("ai", "keep", slot)} disabled={busy} aria-label={`Choose AI slot ${slot}`}>
+                    <Check size={18} />
+                    Keep #{slot}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : null}
+          {session.phase === "draft_complete" ? (
+            <button className="primary-action" onClick={onStartBattle} disabled={busy} data-testid="phase-draft_complete">
+              Start Battle Phase
             </button>
-            <div className="ai-slot-bank">
-              {aiSlots.map((slot) => (
-                <button className="keep-button" key={slot} onClick={() => onDraftDecision("ai", "keep", slot)} disabled={busy} aria-label={`Choose AI slot ${slot}`}>
-                  <Check size={18} />
-                  Keep #{slot}
-                </button>
-              ))}
-            </div>
-          </section>
-        ) : null}
-        {session.phase === "draft_complete" ? (
-          <button className="primary-action" onClick={onStartBattle} disabled={busy} data-testid="phase-draft_complete">
-            Start Battle Phase
-          </button>
-        ) : null}
+          ) : null}
+        </div>
       </main>
 
       <TeamPanel team={session.teams.ai} side="ai" active={active === "ai"} />
