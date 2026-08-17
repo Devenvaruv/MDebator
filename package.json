@@ -1,0 +1,22 @@
+{
+  "name": "mdebator",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/shared",
+    "packages/game-engine",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c red,cyan \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
+    "test": "npm run test -w packages/game-engine && npm run test:e2e -w apps/web",
+    "typecheck": "npm run typecheck -ws --if-present",
+    "lint": "npm run lint -ws --if-present",
+    "build": "npm run build -ws --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.2"
+  }
+}
